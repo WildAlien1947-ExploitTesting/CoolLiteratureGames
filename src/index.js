@@ -347,6 +347,3 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     console.log(`Local CoolLiteratureGames server listening at http://localhost:${port}`);
   });
 }
-```[cite: 1]
-
-This still won't deploy as-is to Cloudflare Workers because `server.js` uses Express, `node:sqlite`, and `app.listen()`[cite: 1].
