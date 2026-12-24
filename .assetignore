@@ -1,0 +1,10 @@
+games/eaglercraft-26.3.html
+server.js
+data/
+test/
+node_modules/
+package.json
+package-lock.json
+wrangler.jsonc
+.git/
+.github/
