@@ -12,6 +12,15 @@ const scrypt = promisify(scryptCallback);
 const root = path.dirname(fileURLToPath(import.meta.url));
 const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
 const passwordMinLength = 12;
+const blockedPrefixes = [
+  '/server.js',
+  '/package',
+  '/wrangler',
+  '/src/',
+  '/data/',
+  '/node_modules/',
+  '/.',
+];
 const run3ContentSecurityPolicy = [
   "default-src 'self' data: blob:",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -166,6 +175,12 @@ export function createApp({
     : (_req, _res, next) => next();
 
   app.use(helmet());
+  app.use((req, res, next) => {
+    if (blockedPrefixes.some((prefix) => req.path.startsWith(prefix))) {
+      return res.status(404).send('Not found');
+    }
+    return next();
+  });
   app.use(express.urlencoded({ extended: false, limit: '10kb' }));
   app.use((req, _res, next) => {
     const cookies = parseCookies(req.headers.cookie);
@@ -332,3 +347,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     console.log(`Local CoolLiteratureGames server listening at http://localhost:${port}`);
   });
 }
+```[cite: 1]
+
+This still won't deploy as-is to Cloudflare Workers because `server.js` uses Express, `node:sqlite`, and `app.listen()`[cite: 1].
